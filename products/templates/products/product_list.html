@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        Products | Django Store
+    </title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            🛒 Django Store
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="{% url 'product_list' %}">Products</a></li>
+            <li class="dropdown">
+                <a href="#">Categories </a>
+                <ul class="dropdown-menu">
+                    <li>
+                        <a href="{% url 'category_products' 'Electronics' %}">
+                            Electronics
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'category_products' 'Fashion' %}">
+                            Fashion
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+        <form method="GET" action="{% url 'product_list' %}">
+            <input type="text" name="search" placeholder="Search products..." id="searchInput"
+                value="{{ request.GET.search }}">
+        </form>
+    </nav>
+
+    <main class="container">
+
+        <h1>Product List</h1>
+
+        <div class="product-container">
+
+            {% for product in page_obj %}
+            <div class="card">
+
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                <div class="no-image">
+                    No Image Available
+                </div>
+                {% endif %}
+
+                <div class="card-content">
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description }}</p>
+
+                    <div class="price">
+                        ₹{{ product.price }}
+                    </div>
+
+                    <button class="btn">
+                        Add to Cart
+                    </button>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <div class="pagination">
+
+            {% if page_obj.has_previous %}
+            <a href="?page=1">« First</a>
+            <a href="?page={{ page_obj.previous_page_number }}">‹ Prev</a>
+            {% endif %}
+
+            <span class="page-info">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+            <a href="?search={{ request.GET.search }}&page={{ page_obj.next_page_number }}">Next ›</a>
+            <a href="?search={{ request.GET.search }}&page={{ page_obj.paginator.num_pages }}">Last »</a>
+            {% endif %}
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 Ash | Built with Django ❤️</p>
+    </footer>
+
+</body>
+
+</html>
